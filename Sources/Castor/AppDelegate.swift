@@ -117,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.maxSize = NSSize(width: 740, height: 1600)
         window.isReleasedWhenClosed = false
         window.setFrameAutosaveName("CastorMainWindowV3")
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         window.level = store.data.settings.alwaysOnTop ? .floating : .normal
         window.delegate = self
 
@@ -402,6 +403,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             orbPanel?.orderOut(nil)
             orbPanel?.alphaValue = 1.0
             isCollapsedToOrb = false
+            if !mainWindow.isOnActiveSpace {
+                mainWindow.orderOut(nil)
+            }
             mainWindow.setFrame(targetFrame, display: true)
             mainWindow.alphaValue = 1.0
             mainWindow.makeKeyAndOrderFront(nil)
@@ -430,6 +434,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let startCenter = orbCenter ?? NSPoint(x: targetFrame.maxX, y: targetFrame.maxY)
         let startFrame = nudgedFrame(from: targetFrame, toward: startCenter, distance: 18)
 
+        if !mainWindow.isOnActiveSpace {
+            mainWindow.orderOut(nil)
+        }
         mainWindow.setFrame(startFrame, display: false)
         mainWindow.alphaValue = 0
         mainWindow.makeKeyAndOrderFront(nil)
@@ -501,7 +508,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func toggleMainWindow() {
-        if isCollapsedToOrb || !mainWindow.isVisible {
+        if isCollapsedToOrb || !mainWindow.isVisible || !mainWindow.isOnActiveSpace {
             expandFromOrb()
         } else if NSApp.isActive {
             collapseToOrb()
@@ -616,12 +623,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             )
             window.minSize = NSSize(width: 480, height: 400)
             window.title = "Castor 设置"
+            window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
             window.contentViewController = controller
             window.isReleasedWhenClosed = false
             window.center()
             self.settingsWindow = window
         }
 
+        if let settingsWindow, !settingsWindow.isOnActiveSpace {
+            settingsWindow.orderOut(nil)
+        }
         settingsWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
