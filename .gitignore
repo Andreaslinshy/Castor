@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Swift Package Manager & Build Outputs
+.build/
+build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+
+# Local planning notes (contains local paths / draft notes)
+implementation_plan.md
